@@ -1,13 +1,18 @@
-# BCA 1st Semester — Internal Marks Portal (Dec 2026)
+# MDU BCA Internal Marks Portal
 
-Self-contained static single-page web app for viewing MDU BCA 1st Semester internal assessment report cards across all 219 students (214 in Summary Sheet + 5 in subject sheets only).
+A single-file web app for faculty to browse BCA internal marks across four semesters. No external scripts, fonts or trackers.
 
-## Features
-- Search by College Roll No., University Roll No., Student Name, or Father's Name
-- Overall Marks (`/ 290`), Overall Marks `%`, and Overall Attendance `%` (`/ 40`)
-- Corner status badge (`In Summary` vs `Missing from Summary`) + one-tap filter for the 5 missing students
-- All 7 theory subjects with component breakdowns (General Hindi out of 100; lab marks excluded)
-- Mobile-first pastel UI with zero external dependencies (works offline and on GitHub Pages)
+## How the data is protected
+- `index.html` holds only encrypted data: gzip, then AES-256-GCM.
+- The password is not stored in the file, in this repository or in the browser. "Keep unlocked" stores a key the browser will not export. Locking the portal deletes it.
+- The encrypted file is public, so its safety depends on the password being long and unique.
 
-## Deploy to Private GitHub Repo + GitHub Pages
-Run `./deploy.sh` from your Mac Terminal.
+## Change the password
+```
+node set-password.mjs
+git add index.html && git commit -m "Re-encrypt data" && git push
+```
+Older commits still open with the older password.
+
+## Never commit
+Excel sheets, CSV or JSON exports, or any unencrypted student data.
