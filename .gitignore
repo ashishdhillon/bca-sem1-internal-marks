@@ -1,6 +1,5 @@
-*.xlsx
-*.xls
-*.csv
-*.json
-*.tmp
 .DS_Store
+node_modules/
+worker/.wrangler/
+worker/.dek.secret
+worker/.dev.vars
