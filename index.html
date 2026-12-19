@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="locked">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://*.workers.dev; form-action 'self'; base-uri 'none'">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -28,8 +28,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 .lk-head h1{font-size:40px;line-height:1.02;font-weight:900;letter-spacing:-1.4px;max-width:260px}
 .lk-head p{margin-top:12px;font-size:15px;color:#4A3410}
 .bigsun{position:absolute;left:50%;bottom:326px;width:230px;height:230px;margin-left:-115px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#FFFDF4,#FFF1CB 70%,#FFE6A8);box-shadow:0 0 0 26px #fff3d655,0 0 0 62px #fff3d633,0 0 120px 30px #fff3d699;transition:transform .9s var(--ease);pointer-events:none}
-.lk-sheet{position:relative;z-index:2;margin-top:auto;flex:none;background:#fff;border-radius:34px 34px 0 0;padding:22px 24px calc(20px + env(safe-area-inset-bottom));transition:transform .5s cubic-bezier(.5,0,.2,1)}
-#lock.up .bigsun{transform:translateY(-190px) scale(.5)}#lock.up .lk-sheet{transform:translateY(105%)}
+.lk-sheet{position:relative;z-index:2;margin-top:auto;flex:none;background:#fff;border-radius:34px 34px 0 0;padding:22px 24px calc(20px + env(safe-area-inset-bottom))}
+#lock.up .bigsun{transform:translateY(-190px) scale(.5)}#lock.up .lk-sheet{transform:translateY(105%);transition:transform .5s cubic-bezier(.5,0,.2,1)}
+@media(max-width:540px){html.locked,body.locked{height:auto!important;min-height:100%;overflow-y:auto!important;overflow-x:hidden!important}body.locked .app{height:auto!important;min-height:100svh;overflow:visible!important}body.locked #lock{position:relative;inset:auto;min-height:100svh;overflow:visible!important}}
+#unlockForm input,#unlockForm button{touch-action:manipulation}
 #lock.no .bigsun{animation:dip .6s var(--ease)}@keyframes dip{40%{transform:translateY(70px)}}
 .who{display:flex;align-items:center;gap:12px;width:100%;background:var(--cream);border-radius:20px;padding:8px 14px 8px 8px;text-align:left}
 .who b{font-size:16px;display:block}.who span{font-size:13px;color:var(--muted)}
@@ -164,7 +166,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 .adm-bar button.warn{background:var(--peach);color:var(--ink)}
 </style>
 </head>
-<body><div class="app">
+<body class="locked"><div class="app">
 
 <section id="lock" class="view"><div class="lk-head"><h1>Faculty marks portal</h1><p>MDU BCA internal assessment, Dec 2026</p></div><div class="bigsun"></div>
 <div class="lk-sheet">
@@ -173,9 +175,9 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
   <button type="button" class="auth-tab" data-mode="register" role="tab" aria-selected="false">Create account</button>
 </div>
 <form id="unlockForm" method="post" action="#portal" autocomplete="on">
-  <div class="fld" id="nameField" hidden><label for="nameInput">Full name</label><input id="nameInput" name="name" type="text" placeholder="Dr. / Prof. Name" autocomplete="name"></div>
-  <div class="fld" id="userField"><label for="userInput">Username</label><input id="userInput" name="username" type="text" placeholder="e.g. A4Ashish" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
-  <div class="fld"><label for="passInput" id="passLbl">Password</label><input id="passInput" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Show password">Show</button></div>
+  <div class="fld" id="nameField" hidden><label for="nameInput">Full name</label><input id="nameInput" name="name" type="text" inputmode="text" enterkeyhint="next" placeholder="Dr. / Prof. Name" autocomplete="name"></div>
+  <div class="fld" id="userField"><label for="userInput">Username</label><input id="userInput" name="username" type="text" inputmode="text" enterkeyhint="next" placeholder="e.g. A4Ashish" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></div>
+  <div class="fld"><label for="passInput" id="passLbl">Password</label><input id="passInput" name="password" type="password" enterkeyhint="done" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Show password">Show</button></div>
   <label class="keep" id="keepRow"><input id="rememberCheck" type="checkbox" checked><span class="sw"></span>Keep unlocked on this device</label>
   <button class="cta" id="unlockBtn" type="submit">Unlock portal</button>
   <div class="err" id="lockError" role="alert"></div>
@@ -866,7 +868,7 @@ $('sCp').onclick = async () => {
 $('sWa').onclick = () => { if (!shareState) return; savePng(); window.open('https://wa.me/?text=' + encodeURIComponent(shareState.text), '_blank', 'noopener,noreferrer'); $('sNote').textContent = 'Image downloaded. Attach it in WhatsApp.'; };
 
 /* ===== SCREENS AND NAVIGATION ===== */
-const view = v => ['lock', 'pick', 'portal'].forEach(k => $(k).classList.toggle('off', k !== v));
+const view = v => { const lk = v === 'lock'; document.documentElement.classList.toggle('locked', lk); document.body.classList.toggle('locked', lk); ['lock', 'pick', 'portal'].forEach(k => $(k).classList.toggle('off', k !== v)); if (lk) scrollTo(0, 0); };
 const nav = (st, replace) => { try { history[replace ? 'replaceState' : 'pushState'](st, '', st ? '#portal' : location.pathname + location.search); } catch (e) {} };
 const SUN_AT = { sem1: [76, 170], sem3: [195, 121], sem5_new: [314, 170], sem5_old: [314, 170] };
 function spark(list) {
@@ -1201,9 +1203,6 @@ function fitKeyboard() {
   st.setProperty('--kb', (vv.scale > 1.05 || kb < 80 ? 0 : kb) + 'px'); st.setProperty('--vvh', vv.height + 'px');
 }
 if (vv) { vv.addEventListener('resize', fitKeyboard); fitKeyboard(); }
-$('unlockForm').addEventListener('focusin', e => {
-  if (e.target && e.target.tagName === 'INPUT') setTimeout(() => e.target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150);
-});
 addEventListener('resize', () => { if (SEM) { sizeCrown(); drawCrown(); if (sheet && sheet.id === 'ins') drawInsights(); } });
 
 (async () => {
