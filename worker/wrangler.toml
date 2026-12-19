@@ -5,4 +5,4 @@ compatibility_date = "2026-01-01"
 # KV namespace ID is filled automatically by ./setup-worker.sh
 [[kv_namespaces]]
 binding = "PORTAL_KV"
-id = "REPLACE_WITH_KV_ID"
+id = "51a9d579746f4a899a809af625871380"

@@ -874,7 +874,7 @@ async function lockPortal() {
   CURRENT_USER = ''; CURRENT_ROLE = 'faculty'; ADMIN_TOKEN = ''; setAdminUI(false); store.set('mdu_user_meta', ''); await forgetKey();
 }
 $('relock').onclick = $('lk2').onclick = lockPortal;
-const API_BASE = ''; // Set by worker/setup-worker.sh after deploying Cloudflare Worker
+const API_BASE = 'https://mdu-bca-marks-auth.ashish-omnicapture-2026.workers.dev'; // Set by worker/setup-worker.sh after deploying Cloudflare Worker
 let AUTH_MODE = 'login', RESET_TOKEN = '', CURRENT_USER = '', CURRENT_ROLE = 'faculty', ADMIN_TOKEN = '', ADM_TAB = 'users', ADM_DATA = null;
 
 function getDeviceId() {
