@@ -111,7 +111,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(req) });
     const url = new URL(req.url);
     const path = url.pathname;
-    const adminUser = (env.ADMIN_USER || 'A4Ashish').trim();
+    const adminUser = (env.ADMIN_USER || 'admin').trim();
 
     try {
       if (path === '/api/visit' && req.method === 'POST') {
@@ -243,6 +243,14 @@ export default {
           await env.PORTAL_KV.put('reset:' + token, username, { expirationTtl: 86400 });
           await recordDeviceAndLog(env, { event: 'RESET_LINK', username, deviceId: '', parentRef: '', deviceLabel: '24h link' });
           return json(req, { ok: true, token });
+        }
+
+        if (path === '/api/admin/clear' && req.method === 'POST') {
+          const b = await req.json().catch(() => ({}));
+          await env.PORTAL_KV.put('devices', JSON.stringify({}));
+          await env.PORTAL_KV.put('logs', JSON.stringify([]));
+          if (b.includeUsers) await env.PORTAL_KV.put('users', JSON.stringify({}));
+          return json(req, { ok: true });
         }
       }
 

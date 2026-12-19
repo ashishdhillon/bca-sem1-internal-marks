@@ -43,9 +43,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 /* picker */
 #pick{background:#fff}
 .pk-sky{position:relative;height:296px;flex:none;background:linear-gradient(#FFB347,#FFD490);overflow:hidden}
-.pk-sky h1{position:absolute;left:22px;top:54px;font-size:30px;font-weight:900;letter-spacing:-.9px}
-.pk-sky>button{position:absolute;right:14px;top:50px;width:44px;height:44px;display:grid;place-items:center}
-.pk-sky svg.arc{position:absolute;inset:0;width:100%;height:100%}#pkSun{transition:transform .8s var(--ease)}
+.pk-sky h1{position:absolute;left:22px;top:54px;z-index:2;font-size:30px;font-weight:900;letter-spacing:-.9px}
+.pk-sky>button{position:absolute;right:14px;top:50px;z-index:2;width:44px;height:44px;display:grid;place-items:center}
+.pk-sky svg.arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#pkSun{transition:transform .8s var(--ease)}
 .pk-list{flex:1;overflow:auto;padding:0 16px 24px;margin-top:-34px;position:relative}
 .sem{position:relative;display:block;width:100%;text-align:left;border-radius:28px;padding:22px 20px 24px;margin-bottom:10px;transition:transform .18s var(--ease);overflow:hidden}
 .sem:active{transform:scale(.975)}.sem b{font-size:24px;font-weight:900;letter-spacing:-.6px;display:block;margin-bottom:4px}.sem span{font-size:14px;color:#2f2a20}
@@ -138,7 +138,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 /* admin button & sheet */
 .adm-btn{display:none!important}
 .is-admin .adm-btn{display:grid!important}
-.pk-acts{position:absolute;right:14px;top:50px;display:flex;gap:4px}
+.pk-acts{position:absolute;right:14px;top:50px;z-index:2;display:flex;gap:4px}
 .pk-acts button{width:44px;height:44px;display:grid;place-items:center}
 .adm-card{background:var(--cream);border-radius:20px;padding:12px 14px;margin-bottom:8px}
 .adm-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -155,6 +155,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 .adm-bar{display:flex;gap:6px;margin-bottom:10px}
 .adm-bar button{flex:1;height:38px;border-radius:14px;font-size:12.5px;font-weight:800;background:var(--cream);color:var(--ink)}
 .adm-bar button.dark{background:var(--ink);color:#fff}
+.adm-bar button.warn{background:var(--peach);color:var(--ink)}
 </style>
 </head>
 <body><div class="app">
@@ -196,7 +197,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 <section class="sheet" id="share" role="dialog" aria-modal="true" aria-labelledby="sT" tabindex="-1"><div class="grab"></div><div class="sh2"><h2 id="sT">Share report card</h2><button type="button" class="x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="prev" style="margin-top:12px"><img id="sImg" alt="Report card image"></div><div class="sa"><button type="button" class="k" id="sDl">Download PNG</button><button type="button" id="sCp">Copy image</button><button type="button" class="wa" id="sWa">Share on WhatsApp</button></div><div class="note" id="sNote" aria-live="polite"></div></section>
 <section class="sheet" id="adm" role="dialog" aria-modal="true" aria-labelledby="admT" tabindex="-1"><div class="grab"></div>
 <div class="sh2"><div><h2 id="admT">Admin &amp; Traceability</h2><p id="admSub">Faculty approvals &amp; link forwarding graph</p></div><button type="button" class="x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div class="adm-bar"><button type="button" id="admCopyLink" class="dark">Copy Tracked Link</button><button type="button" id="admRefresh">Refresh</button></div>
+<div class="adm-bar"><button type="button" id="admCopyLink" class="dark">Copy Link</button><button type="button" id="admRefresh">Refresh</button><button type="button" id="admClear" class="warn">Clear Data</button></div>
 <div class="tabs" id="admTabs" role="tablist">
   <button type="button" class="chip on" data-at="users">Faculty</button>
   <button type="button" class="chip" data-at="graph">Share Graph</button>
@@ -867,11 +868,13 @@ addEventListener('popstate', e => {
 async function lockPortal() {
   closeSheet(true); setFinding(false); mode = '';
   DATASET = null; SEM = null; ALL = []; V = []; SUB_RANK = new Map(); SUB_LIST = []; sortSub = ''; cur = -1; selId = null;
+  ADM_DATA = null; CURRENT_USER = ''; CURRENT_ROLE = 'faculty'; ADMIN_TOKEN = '';
+  setAdminUI(false); store.set('mdu_user_meta', '');
+  await forgetKey();
   ['nm', 'ids', 'pos', 'live', 'lst', 'jN', 'jM', 'jC', 'sems', 'results'].forEach(i => { $(i).textContent = ''; });
   cards.splice(0).forEach(c => c.e.remove()); tiles.forEach(n => { n.b.textContent = n.s.textContent = ''; n.i = -1; });
-  $('passInput').value = ''; $('lockError').textContent = '';
+  $('passInput').value = ''; setAuthMode('login');
   view('lock'); $('lock').classList.remove('up'); nav(null, true);
-  CURRENT_USER = ''; CURRENT_ROLE = 'faculty'; ADMIN_TOKEN = ''; setAdminUI(false); store.set('mdu_user_meta', ''); await forgetKey();
 }
 $('relock').onclick = $('lk2').onclick = lockPortal;
 const API_BASE = 'https://mdu-bca-marks-auth.ashish-omnicapture-2026.workers.dev'; // Set by worker/setup-worker.sh after deploying Cloudflare Worker
@@ -1012,7 +1015,7 @@ $('unlockForm').onsubmit = async e => {
       role = resp.role || 'faculty'; token = resp.token || '';
     } else {
       key = await deriveKey(user, pw);
-      role = user === 'A4Ashish' ? 'admin' : 'faculty';
+      role = user.toLowerCase() === 'admin' ? 'admin' : 'faculty';
     }
     await finishUnlock(key, user, role, token, $('rememberCheck').checked, pw);
   } catch (x) {
@@ -1092,9 +1095,28 @@ async function loadAdminData() {
   renderAdminBody();
 }
 
-function openAdminPanel() { openSheet('adm'); loadAdminData(); }
+let clearArmed = 0;
+function resetClearBtn() { clearTimeout(clearArmed); clearArmed = 0; $('admClear').textContent = 'Clear Data'; }
+function openAdminPanel() { resetClearBtn(); openSheet('adm'); loadAdminData(); }
 $('admPick').onclick = $('admTop').onclick = openAdminPanel;
-$('admRefresh').onclick = () => { tick(8); loadAdminData(); };
+$('admRefresh').onclick = () => { resetClearBtn(); tick(8); loadAdminData(); };
+$('admClear').onclick = async () => {
+  if (!API_BASE || !ADMIN_TOKEN) return;
+  if (!clearArmed) {
+    $('admClear').textContent = 'Tap to confirm';
+    $('admNote').textContent = 'Tap again within 5s to clear all faculty accounts, share graph & logs.';
+    clearArmed = setTimeout(resetClearBtn, 5000);
+    tick(12); return;
+  }
+  resetClearBtn();
+  $('admClear').disabled = true;
+  try {
+    await apiCall('/api/admin/clear', { includeUsers: true }, ADMIN_TOKEN);
+    $('admNote').textContent = 'Cleared all faculty accounts, share graph & audit logs.';
+    await loadAdminData();
+  } catch (e) { $('admNote').textContent = e.message; }
+  finally { $('admClear').disabled = false; }
+};
 $('admCopyLink').onclick = async () => {
   const url = `${location.origin}${location.pathname}?ref=${MY_DEV}`;
   try { await navigator.clipboard.writeText(url); $('admNote').textContent = 'Tracked link copied! Share this to trace every hop.'; }

@@ -32,7 +32,9 @@ WORKER_URL=$(echo "$DEPLOY_OUT" | grep -oE 'https://[a-zA-Z0-9._-]+\.workers\.de
 echo "4) Uploading Worker secrets (DATA_KEY_B64, TOKEN_SECRET, ADMIN_PASSWORD)..."
 cat .dek.secret | npx -y wrangler secret put DATA_KEY_B64
 openssl rand -hex 32 | npx -y wrangler secret put TOKEN_SECRET
-printf "Siplit@c" | npx -y wrangler secret put ADMIN_PASSWORD
+read -rsp "Enter Admin password (for username 'admin'): " ADMIN_PW
+echo ""
+printf "%s" "$ADMIN_PW" | npx -y wrangler secret put ADMIN_PASSWORD
 
 if [ -n "$WORKER_URL" ]; then
   echo "5) Wiring $WORKER_URL into ../index.html..."
