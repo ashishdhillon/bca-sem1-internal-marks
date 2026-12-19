@@ -117,6 +117,17 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.hap{position:fixed;left:-99px;top:-99px;opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}}
 @media(max-width:374px){.c{padding:11px 10px}.chip{padding:0 8px}.chips{gap:4px}.chip,.sort{font-size:12px}.sort svg{display:none}.sort{padding:0 9px}.big{font-size:40px}.big.dec{font-size:30px}.st{gap:5px}.st div{padding:8px 8px 7px}.st b{font-size:15.5px}.ib.slim{width:38px}.hero h2{font-size:22px}.sc{font-size:19px}.sc.dec{font-size:15.5px}.sc small{font-size:11.5px}.cd{font-size:11px;letter-spacing:-.35px}.ct{gap:2px}.p{font-size:12px}.p small{margin-left:3px}.h5{gap:6px}.h5 .p b{font-size:13px}}
+
+.cd-wrap{display:flex;align-items:center;gap:5px;min-width:0}
+.srk{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;background:#11131814;color:var(--ink);font-size:11px;font-weight:800;white-space:nowrap;flex:none;transition:background .15s,color .15s,transform .12s}
+.srk:active{transform:scale(.92)}
+.c.ranked{box-shadow:inset 0 0 0 2px var(--ink)}
+.c.ranked .srk{background:var(--ink);color:var(--yellow)}
+.subbar{display:none;gap:5px;padding:7px 4px 0;overflow-x:auto;scrollbar-width:none}
+.subbar::-webkit-scrollbar{display:none}
+.subbar.on{display:flex}
+.subbar .chip{height:30px;font-size:12px;padding:0 10px}
+.finding .subbar{display:none}
 </style>
 </head>
 <body><div class="app">
@@ -139,7 +150,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 <button class="ib slim" id="snd" aria-label="Crown sound"><svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path id="wv" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
 <button class="ib slim" id="shareBtn" aria-label="Share report card image"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
 <button class="ib slim" id="lk2" aria-label="Lock portal"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div>
-<div class="chips" id="chips" role="group" aria-label="Filter and sort"></div><div id="searchRow"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="searchInput" type="search" placeholder="Roll no., name or father’s name" aria-label="Search students" autocomplete="off" spellcheck="false"></div><div id="results"></div></header>
+<div class="chips" id="chips" role="group" aria-label="Filter and sort"></div><div class="subbar" id="subbar" role="group" aria-label="Rank by subject"></div><div id="searchRow"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="searchInput" type="search" placeholder="Roll no., name or father’s name" aria-label="Search students" autocomplete="off" spellcheck="false"></div><div id="results"></div></header>
 <main class="mid" id="mid"><div class="empty" id="empty" hidden></div><div id="card"><div class="hero"><div class="sky"><div class="dusk"></div><div class="sun" id="s1"></div><div class="bdg" id="bdg"></div><h2 id="nm"></h2><div class="ids" id="ids"></div></div>
 <div class="sea"><div class="sun" id="s2"></div><div class="glint" id="gl"><i style="top:6px;width:64px"></i><i style="top:14px;width:46px"></i><i style="top:22px;width:54px;margin-left:5px"></i><i style="top:30px;width:26px;margin-left:-4px"></i><i style="top:38px;width:14px"></i></div><div class="avg" id="avg"></div>
 <div class="tot"><div class="big"><span id="tot"></span><small id="mx"></small></div><div class="st"><div><b id="pc"></b><span>Marks</span></div><div><b id="at"></b><span>Attendance</span></div></div></div></div></div>
@@ -157,8 +168,8 @@ const fmt = n => n == null || Number.isNaN(n) ? '—' : String(Math.round(n * 10
 const pctText = n => n == null ? 'N/A' : fmt(n) + '%';
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-let DATASET = null, SEM = null, ALL = [], V = [], AVG = 0, SUNK = 2.7, RANK = new Map();
-let filter = 'all', sortMode = 'examRoll', cur = -1, selId = null;
+let DATASET = null, SEM = null, ALL = [], V = [], AVG = 0, SUNK = 2.7, RANK = new Map(), SUB_RANK = new Map(), SUB_LIST = [];
+let filter = 'all', sortMode = 'examRoll', sortSub = '', cur = -1, selId = null;
 const FILTERS = { all: () => true, missing: s => !s.inSummary, lowAtt: s => s.attPct !== null && s.attPct < 75 };
 
 /* ===== ENCRYPTION =====
@@ -253,6 +264,38 @@ function computeRanks(list) {
   return map;
 }
 const cmpText = (a, b) => String(a || '').trim().localeCompare(String(b || '').trim(), undefined, { numeric: true, sensitivity: 'base' });
+function computeSubjectRanks(list) {
+  const byCode = new Map(), order = [], seen = new Set();
+  list.forEach(s => {
+    (s.subjects || []).forEach(sub => {
+      if (!seen.has(sub.code)) { seen.add(sub.code); order.push({ code: sub.code, name: sub.name }); }
+      if (!byCode.has(sub.code)) byCode.set(sub.code, []);
+      byCode.get(sub.code).push({ id: s.id, score: sub.score == null ? -1 : Number(sub.score) });
+    });
+  });
+  const rankMaps = new Map();
+  byCode.forEach((entries, code) => {
+    const m = new Map(); let last = null, rk = 0;
+    entries.sort((a, b) => b.score - a.score).forEach((e, i) => {
+      const k = Math.round(e.score * 100);
+      if (k !== last) { rk = i + 1; last = k; }
+      m.set(e.id, rk);
+    });
+    rankMaps.set(code, m);
+  });
+  return { rankMaps, order };
+}
+function subRankOf(studentId, code) {
+  const m = SUB_RANK.get(code);
+  return m ? (m.get(studentId) ?? null) : null;
+}
+function shortSubName(name) {
+  const s = String(name || '').replace(/\s*\([^)]*\)/g, '').trim();
+  return s.length > 14 ? s.slice(0, 13) + '…' : s;
+}
+function activeSubMeta() {
+  return SUB_LIST.find(x => x.code === sortSub) || SUB_LIST[0] || null;
+}
 const SORT = {
   examRoll(a, b) {
     const x = !!String(a.univRoll || '').trim(), y = !!String(b.univRoll || '').trim();
@@ -260,11 +303,24 @@ const SORT = {
     return (x && cmpText(a.univRoll, b.univRoll)) || cmpText(a.roll, b.roll) || cmpText(a.name, b.name);
   },
   alpha: (a, b) => cmpText(a.name, b.name) || SORT.examRoll(a, b),
-  rank: (a, b) => RANK.get(a.id) - RANK.get(b.id) || SORT.examRoll(a, b)
+  rank: (a, b) => RANK.get(a.id) - RANK.get(b.id) || SORT.examRoll(a, b),
+  sub(a, b) {
+    const ra = subRankOf(a.id, sortSub) ?? 999999;
+    const rb = subRankOf(b.id, sortSub) ?? 999999;
+    return (ra - rb) || SORT.rank(a, b);
+  }
 };
-const SORT_NAME = { examRoll: 'Exam Roll', alpha: 'A–Z Name', rank: 'Rank' };
+const SORT_NAME = { examRoll: 'Exam Roll', alpha: 'A–Z Name', rank: 'Rank', sub: 'Subject' };
+function sortLabelText() {
+  if (sortMode === 'sub') {
+    const sm = activeSubMeta();
+    return sm ? shortSubName(sm.name) : 'Subject';
+  }
+  return SORT_NAME[sortMode];
+}
 function dialLabel(s) {
   if (sortMode === 'rank') return '#' + RANK.get(s.id);
+  if (sortMode === 'sub') { const sr = subRankOf(s.id, sortSub); return sr ? '#' + sr : '—'; }
   if (sortMode === 'examRoll' && s.univRoll) { const u = String(s.univRoll).trim(); return u.length > 6 ? '…' + u.slice(-4) : u; }
   const r = String(s.roll || '').trim(), m = r.match(/(\d{2,4})$/);
   return m ? m[1] : r ? r.slice(-5) : s.univRoll ? '…' + String(s.univRoll).slice(-4) : '#' + s.id;
@@ -289,18 +345,21 @@ function breakdown(sub) {
 const bandOf = (s, m) => { const p = m > 0 ? s / m * 100 : 0; return p >= 75 ? 0 : p >= 60 ? 1 : 2; };
 const BAND = ['#A8E6CF', '#FDE68A', '#FDBA74'];
 const cards = [];
-function paintSubjects(subs) {
+function paintSubjects(subs, studentId) {
   subs.forEach((sub, i) => {
     const d = breakdown(sub), sig = [sub.code, sub.name, sub.wide, d.cols, d.notes.length, ...d.rows.map(r => r.l)].join('|');
     let c = cards[i];
     if (!c) { c = cards[i] = { e: document.createElement('article') }; $('grid').append(c.e); }
     if (c.sig !== sig) {
       c.sig = sig; c.e.className = 'c' + (sub.wide ? ' w' : '');
-      c.e.innerHTML = `<div class="ct"><div class="cd">${esc(sub.code)}</div><div class="sc"><span></span><small></small></div></div><h4>${esc(sub.name)}</h4><div class="${d.cols ? 'h5' : ''}">${d.rows.map(r => `<div class="p"><span>${esc(r.l)}${d.cols ? '' : '<small></small>'}</span><b></b><div class="bar"><i></i></div></div>`).join('')}</div>${d.notes.map(() => '<div class="nt"></div>').join('')}`;
-      c.s = c.e.querySelector('.sc span'); c.m = c.e.querySelector('.sc small');
+      c.e.innerHTML = `<div class="ct"><div class="cd-wrap"><div class="cd">${esc(sub.code)}</div><button type="button" class="srk" data-sub="${esc(sub.code)}" title="Sort class by ${esc(sub.name)} rank"></button></div><div class="sc"><span></span><small></small></div></div><h4>${esc(sub.name)}</h4><div class="${d.cols ? 'h5' : ''}">${d.rows.map(r => `<div class="p"><span>${esc(r.l)}${d.cols ? '' : '<small></small>'}</span><b></b><div class="bar"><i></i></div></div>`).join('')}</div>${d.notes.map(() => '<div class="nt"></div>').join('')}`;
+      c.s = c.e.querySelector('.sc span'); c.m = c.e.querySelector('.sc small'); c.rk = c.e.querySelector('.srk');
       c.b = [...c.e.querySelectorAll('.p b')]; c.n = [...c.e.querySelectorAll('.p small')]; c.r = [...c.e.querySelectorAll('.bar i')]; c.t = [...c.e.querySelectorAll('.nt')];
     }
     c.e.style.backgroundColor = BAND[bandOf(sub.score, sub.max)];
+    c.e.classList.toggle('ranked', sortMode === 'sub' && sortSub === sub.code);
+    const sr = subRankOf(studentId, sub.code);
+    if (c.rk) { c.rk.textContent = sr ? '#' + sr : '—'; c.rk.setAttribute('aria-pressed', sortMode === 'sub' && sortSub === sub.code); }
     c.s.textContent = fmt(sub.score); c.s.parentNode.classList.toggle('dec', fmt(sub.score).length > 2); c.m.textContent = '/' + sub.max;
     d.rows.forEach((r, k) => {
       c.b[k].textContent = r.m ? r.v + '/' + r.m : r.v;
@@ -343,9 +402,11 @@ function show(i) {
   odo($('tot'), t); $('mx').textContent = '/ ' + s.maxTotal;
   odo($('pc'), pctText(s.pct)); odo($('at'), pctText(s.attPct));
   $('avg').textContent = versusAverage(s);
-  paintSubjects(s.subjects);
+  paintSubjects(s.subjects, s.id);
   const rk = RANK.get(s.id);
-  $('pos').innerHTML = `<b>Rank ${rk}</b> ${i + 1} of ${V.length} <svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>`;
+  const sr = sortMode === 'sub' ? subRankOf(s.id, sortSub) : null;
+  const rankBadge = (sortMode === 'sub' && sr) ? `Sub #${sr}` : `Rank ${rk}`;
+  $('pos').innerHTML = `<b>${rankBadge}</b> ${i + 1} of ${V.length} <svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>`;
   $('pv').disabled = i <= 0; $('nx').disabled = i >= V.length - 1;
   const dr = $('drum'); dr.setAttribute('aria-valuemax', V.length); dr.setAttribute('aria-valuenow', i + 1); dr.setAttribute('aria-valuetext', `${s.name}, rank ${rk}`);
   clearTimeout(liveTimer);
@@ -467,7 +528,12 @@ function applyView(keepId) {
   const i = Math.max(0, V.findIndex(s => s.id === keepId));
   pos = target = i; vel = 0; mode = ''; cur = -1;
   $('chips').innerHTML = [['all', 'All'], ['missing', 'Missing'], ['lowAtt', '&lt;75% Att']].map(([k, t]) => `<button type="button" class="chip ${k === filter ? 'on' : ''}" data-f="${k}" aria-pressed="${k === filter}">${t}<em>${ALL.filter(FILTERS[k]).length}</em></button>`).join('')
-    + `<button type="button" class="sort" aria-label="Sorted by ${SORT_NAME[sortMode]}. Change order"><svg class="i" viewBox="0 0 24 24"><path d="M8 4v15M5 16l3 3 3-3M16 20V5M13 8l3-3 3 3"/></svg>${SORT_NAME[sortMode]}</button>`;
+    + `<button type="button" class="sort" aria-label="Sorted by ${esc(sortLabelText())}. Change order"><svg class="i" viewBox="0 0 24 24"><path d="M8 4v15M5 16l3 3 3-3M16 20V5M13 8l3-3 3 3"/></svg>${esc(sortLabelText())}</button>`;
+  const sb = $('subbar');
+  sb.classList.toggle('on', sortMode === 'sub' && SUB_LIST.length > 0);
+  if (sortMode === 'sub') {
+    sb.innerHTML = SUB_LIST.map(sm => `<button type="button" class="chip ${sm.code === sortSub ? 'on' : ''}" data-sub="${esc(sm.code)}" aria-pressed="${sm.code === sortSub}">${esc(shortSubName(sm.name))}</button>`).join('');
+  }
   const none = !V.length;
   $('empty').hidden = !none; $('card').hidden = none; $('shareBtn').disabled = none;
   if (none) {
@@ -482,8 +548,24 @@ $('empty').onclick = e => { if (e.target.closest('button')) { filter = 'all'; ap
 $('chips').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const keep = selId;
-  if (b.dataset.f) filter = b.dataset.f; else sortMode = { examRoll: 'alpha', alpha: 'rank', rank: 'examRoll' }[sortMode];
+  if (b.dataset.f) filter = b.dataset.f;
+  else {
+    sortMode = { examRoll: 'alpha', alpha: 'rank', rank: 'sub', sub: 'examRoll' }[sortMode];
+    if (sortMode === 'sub' && !sortSub && SUB_LIST.length) sortSub = SUB_LIST[0].code;
+  }
   applyView(keep); tick(); $('mid').scrollTop = 0;
+};
+$('subbar').onclick = e => {
+  const b = e.target.closest('button[data-sub]'); if (!b) return;
+  sortMode = 'sub'; sortSub = b.dataset.sub;
+  applyView(selId); tick(); $('mid').scrollTop = 0;
+};
+$('grid').onclick = e => {
+  const b = e.target.closest('.srk[data-sub]'); if (!b) return;
+  const code = b.dataset.sub;
+  if (sortMode === 'sub' && sortSub === code) { sortMode = 'rank'; }
+  else { sortMode = 'sub'; sortSub = code; }
+  applyView(selId); tick(12);
 };
 function openStudent(id) {
   if (!V.some(s => s.id === id)) { filter = 'all'; applyView(selId); }
@@ -586,7 +668,7 @@ function jumpPreview(i) {
 $('pos').onclick = () => {
   if (!V.length) return;
   $('jS').max = V.length; $('jS').value = nearest() + 1; $('jI').value = ''; $('jE').textContent = '';
-  $('jSub').textContent = `${V.length} students, sorted by ${SORT_NAME[sortMode]}`;
+  $('jSub').textContent = `${V.length} students, sorted by ${sortMode === 'sub' ? (activeSubMeta()?.name || 'Subject') + ' rank' : SORT_NAME[sortMode]}`;
   jumpPreview(nearest());
   let pts;
   if (sortMode === 'alpha') { const seen = new Map(); V.forEach((s, i) => { const c = (s.name.trim()[0] || '#').toUpperCase(); if (!seen.has(c)) seen.set(c, i); }); pts = [...seen]; }
@@ -667,7 +749,7 @@ function renderShare(s, sem) {
     let x = IX;
     l.cells.forEach(({ q, cw, d, title, notes }) => {
       box(x, y, cw, l.h, 24, BAND[bandOf(q.score, q.max)]); const ix = x + 16, iw = cw - 32;
-      const mw = text('/' + q.max, x + cw - 16, y + 34, 600, 14, '#2b2a22', 'right'); text(fmt(q.score), x + cw - 17 - mw, y + 34, 900, 25, INK, 'right'); text(q.code, ix, y + 32, 500, 13.5, '#2b2a22');
+      const mw = text('/' + q.max, x + cw - 16, y + 34, 600, 14, '#2b2a22', 'right'); text(fmt(q.score), x + cw - 17 - mw, y + 34, 900, 25, INK, 'right'); const srP = subRankOf(s.id, q.code); text(q.code + (srP ? '  #' + srP : ''), ix, y + 32, 600, 13, '#2b2a22');
       let yy = y + 56; title.forEach(t => { text(t, ix, yy, 800, 18); yy += 22; });
       if (d.cols) { const k = iw / d.rows.length; d.rows.forEach((r, j) => { const a = ix + j * k; fitText(r.l, a, yy + 1, 500, 14, k - 8); fitText(r.m ? r.v + '/' + r.m : r.v, a, yy + 22, 900, 19, k - 8); if (r.f !== null) { box(a, yy + 31, k - 12, 5, 2.5, '#11131820'); if (r.f) box(a, yy + 31, (k - 12) * r.f, 5, 2.5, INK); } }); yy += 60; }
       else d.rows.forEach(r => { const lw = text(r.l, ix, yy, 500, 15); if (r.n) text(r.n, ix + lw + 7, yy, 500, 13, '#3b3a30'); text(r.v + '/' + r.m, ix + iw, yy, 800, 15, INK, 'right'); box(ix, yy + 6, iw, 5, 2.5, '#11131820'); if (r.f) box(ix, yy + 6, iw * r.f, 5, 2.5, INK); yy += 29; });
@@ -720,7 +802,7 @@ function showPicker() {
 }
 function openSemester(k) {
   if (!DATASET || !Object.hasOwn(DATASET, k)) return false;
-  SEM = k; ALL = DATASET[k].students || []; RANK = computeRanks(ALL);
+  SEM = k; ALL = DATASET[k].students || []; RANK = computeRanks(ALL); const srRes = computeSubjectRanks(ALL); SUB_RANK = srRes.rankMaps; SUB_LIST = srRes.order; sortSub = SUB_LIST[0]?.code || '';
   AVG = ALL.reduce((a, s) => a + (s.pct || 0), 0) / (ALL.length || 1);
   SUNK = Math.min(3.4, 72 / Math.max(8, Math.max(...ALL.map(s => s.pct || 0)) - AVG));
   filter = 'all'; sortMode = 'examRoll'; store.set('mdu_last_sem', k);
@@ -738,7 +820,7 @@ addEventListener('popstate', e => {
 });
 async function lockPortal() {
   closeSheet(true); setFinding(false); mode = '';
-  DATASET = null; SEM = null; ALL = []; V = []; cur = -1; selId = null;
+  DATASET = null; SEM = null; ALL = []; V = []; SUB_RANK = new Map(); SUB_LIST = []; sortSub = ''; cur = -1; selId = null;
   ['nm', 'ids', 'pos', 'live', 'lst', 'jN', 'jM', 'jC', 'sems', 'results'].forEach(i => { $(i).textContent = ''; });
   cards.splice(0).forEach(c => c.e.remove()); tiles.forEach(n => { n.b.textContent = n.s.textContent = ''; n.i = -1; });
   $('passInput').value = ''; $('lockError').textContent = '';
