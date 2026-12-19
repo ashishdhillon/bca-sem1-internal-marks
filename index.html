@@ -608,7 +608,7 @@ function openSortMenu(step = 'modes') {
   } else {
     $('sortT').textContent = 'Sort Students';
     $('sortSub').textContent = 'Choose how to order the class';
-    const curSub = activeSortSubject();
+    const curSub = activeSubMeta();
     const opts = [
       ['examRoll', 'Exam Roll', 'Roll number ascending', ''],
       ['alpha', 'Name (A–Z)', 'Alphabetical by student name', ''],
