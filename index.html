@@ -1104,21 +1104,33 @@ function renderAdminBody() {
     });
     const out = [];
     const visited = new Set();
+    const labelOf = id => {
+      const n = nodes[id];
+      if (!n) return id ? id.slice(0, 8) : '';
+      return (n.users || []).length ? n.users.join(', ') : `Guest (${n.deviceId.slice(0, 8)})`;
+    };
     function walk(pid, depth) {
       (children.get(pid) || []).sort((a, b) => (a.firstSeen || 0) - (b.firstSeen || 0)).forEach(d => {
         if (visited.has(d.deviceId)) return;
         visited.add(d.deviceId);
         const users = (d.users || []).join(', ') || 'Opened (not signed in)';
         const multi = (d.users || []).length > 1;
-        out.push(`<div class="g-node ${multi ? 'warn' : ''}" style="margin-left:${Math.min(depth, 4) * 16}px"><div class="g-top"><span>${depth ? '↳ ' : ''}${esc(users)}</span><span class="g-badge">${esc(d.deviceId.slice(0, 8))}</span></div><div class="g-sub">${esc(d.deviceLabel || 'Unknown device')} • Opened ${fmtTime(d.firstSeen)}${d.opens > 1 ? ` (${d.opens} opens)` : ''}</div></div>`);
+        const from = d.parentRef && nodes[d.parentRef] ? `From ${labelOf(d.parentRef)} → ` : '';
+        out.push(`<div class="g-node ${multi ? 'warn' : ''}" style="margin-left:${Math.min(depth, 4) * 16}px"><div class="g-top"><span>${depth ? '↳ ' : ''}${esc(from + users)}</span><span class="g-badge">${esc(d.deviceId.slice(0, 8))}</span></div><div class="g-sub">${esc(d.deviceLabel || 'Unknown device')} • Opened ${fmtTime(d.firstSeen)}${d.opens > 1 ? ` (${d.opens} opens)` : ''}</div></div>`);
         walk(d.deviceId, depth + 1);
       });
     }
     walk('__ROOT__', 0);
     el.innerHTML = out.join('');
   } else {
+    const nodes = ADM_DATA.devices || {};
+    const nameOf = id => {
+      const n = nodes[id];
+      if (!n) return id ? id.slice(0, 8) : '';
+      return (n.users || []).length ? n.users.join(', ') : id.slice(0, 8);
+    };
     const logs = (ADM_DATA.logs || []).slice(0, 60);
-    el.innerHTML = logs.length ? logs.map(l => `<div class="adm-card"><div class="adm-top"><span class="adm-name">${esc(l.event)} • ${esc(l.username || 'Guest')}</span></div><div class="adm-meta">${fmtTime(l.ts)} • ${esc(l.deviceLabel || '')} (${esc((l.deviceId || '').slice(0, 8))})${l.parentRef ? ' ← from ' + esc(l.parentRef.slice(0, 8)) : ''}</div></div>`).join('') : `<div class="adm-card"><div class="adm-meta">No events logged yet.</div></div>`;
+    el.innerHTML = logs.length ? logs.map(l => `<div class="adm-card"><div class="adm-top"><span class="adm-name">${esc(l.event)} • ${esc(l.username || 'Guest')}</span></div><div class="adm-meta">${fmtTime(l.ts)} • ${esc(l.deviceLabel || '')} (${esc((l.deviceId || '').slice(0, 8))})${l.parentRef ? ' ← from ' + esc(nameOf(l.parentRef)) : ''}</div></div>`).join('') : `<div class="adm-card"><div class="adm-meta">No events logged yet.</div></div>`;
   }
 }
 
