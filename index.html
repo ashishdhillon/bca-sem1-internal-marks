@@ -85,7 +85,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stro
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .c{border-radius:20px;padding:11px 12px 11px;transition:background-color .35s;min-width:0}.c.w{grid-column:1/-1}
 .ct{display:flex;justify-content:space-between;align-items:center;gap:4px}.c h4{margin:3px 0 4px;font-size:15px;line-height:1.16;font-weight:800;letter-spacing:-.2px}.sc{font-size:22px;line-height:.95;font-weight:900;letter-spacing:-.7px;white-space:nowrap}.sc small{font-size:12px;font-weight:600;letter-spacing:0;opacity:.78}
-.cd{font-size:11.5px;color:#2b2a22;opacity:.86;margin:0;white-space:nowrap}
+.cd{font-size:11.5px;color:#2b2a22;opacity:.86;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .p{font-size:12.5px;display:grid;grid-template-columns:1fr auto;line-height:1.15;margin-top:4px}.p b{font-weight:800}.p small{font-size:11.5px;opacity:.8;margin-left:5px;white-space:nowrap}.p>span{white-space:nowrap}.nt{font-size:11.5px;opacity:.86;margin-top:6px;line-height:1.3}
 .bar{grid-column:1/-1;height:4px;border-radius:3px;background:#11131820;margin-top:2px;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px;background:var(--ink);transform-origin:left;transition:transform .5s var(--ease)}
 .h5{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.h5 .p{display:block;font-size:11.5px;margin-top:0}.h5 .p b{display:block;font-size:15px;margin-top:1px;font-weight:900;letter-spacing:-.3px}
@@ -118,16 +118,21 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}}
 @media(max-width:374px){.c{padding:11px 10px}.chip{padding:0 8px}.chips{gap:4px}.chip,.sort{font-size:12px}.sort svg{display:none}.sort{padding:0 9px}.big{font-size:40px}.big.dec{font-size:30px}.st{gap:5px}.st div{padding:8px 8px 7px}.st b{font-size:15.5px}.ib.slim{width:38px}.hero h2{font-size:22px}.sc{font-size:19px}.sc.dec{font-size:15.5px}.sc small{font-size:11.5px}.cd{font-size:11px;letter-spacing:-.35px}.ct{gap:2px}.p{font-size:12px}.p small{margin-left:3px}.h5{gap:6px}.h5 .p b{font-size:13px}}
 
-.cd-wrap{display:flex;align-items:center;gap:5px;min-width:0}
-.srk{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;background:#11131814;color:var(--ink);font-size:11px;font-weight:800;white-space:nowrap;flex:none;transition:background .15s,color .15s,transform .12s}
-.srk:active{transform:scale(.92)}
+.rk-row{display:flex;align-items:center;margin:2px 0 6px}
+.srk{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;background:#11131814;color:var(--ink);font-size:11px;font-weight:800;white-space:nowrap;flex:none;transition:background .15s,color .15s,transform .12s}
+.srk:active{transform:scale(.94)}
 .c.ranked{box-shadow:inset 0 0 0 2px var(--ink)}
 .c.ranked .srk{background:var(--ink);color:var(--yellow)}
-.subbar{display:none;gap:5px;padding:7px 4px 0;overflow-x:auto;scrollbar-width:none}
-.subbar::-webkit-scrollbar{display:none}
-.subbar.on{display:flex}
-.subbar .chip{height:30px;font-size:12px;padding:0 10px}
-.finding .subbar{display:none}
+.sort-list{display:grid;gap:8px;margin-top:8px}
+.sort-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:13px 14px;border-radius:18px;background:var(--cream);text-align:left;transition:background .15s,transform .12s}
+.sort-opt:active{transform:scale(.98)}
+.sort-opt.on{background:var(--ink);color:#fff}
+.sort-opt b{display:block;font-size:15px;font-weight:800;line-height:1.2}
+.sort-opt span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.sort-opt.on span{color:var(--yellow)}
+.sort-opt .sr-r{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;flex:none}
+.sort-opt.on .sr-r{color:var(--yellow)}
+.sort-back{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:12px;background:var(--cream);font-size:13px;font-weight:800;color:var(--ink);margin-bottom:8px}
 
 /* auth tabs & notice */
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cream);padding:4px;border-radius:16px;margin-bottom:10px}
@@ -186,7 +191,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 <button class="ib slim" id="snd" aria-label="Crown sound"><svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path id="wv" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
 <button class="ib slim" id="shareBtn" aria-label="Share report card image"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
 <button class="ib slim adm-btn" id="admTop" aria-label="Admin & access graph"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg></button><button class="ib slim" id="lk2" aria-label="Lock portal"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div>
-<div class="chips" id="chips" role="group" aria-label="Filter and sort"></div><div class="subbar" id="subbar" role="group" aria-label="Rank by subject"></div><div id="searchRow"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="searchInput" type="search" placeholder="Roll no., name or father’s name" aria-label="Search students" autocomplete="off" spellcheck="false"></div><div id="results"></div></header>
+<div class="chips" id="chips" role="group" aria-label="Filter and sort"></div><div id="searchRow"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="searchInput" type="search" placeholder="Roll no., name or father’s name" aria-label="Search students" autocomplete="off" spellcheck="false"></div><div id="results"></div></header>
 <main class="mid" id="mid"><div class="empty" id="empty" hidden></div><div id="card"><div class="hero"><div class="sky"><div class="dusk"></div><div class="sun" id="s1"></div><div class="bdg" id="bdg"></div><h2 id="nm"></h2><div class="ids" id="ids"></div></div>
 <div class="sea"><div class="sun" id="s2"></div><div class="glint" id="gl"><i style="top:6px;width:64px"></i><i style="top:14px;width:46px"></i><i style="top:22px;width:54px;margin-left:5px"></i><i style="top:30px;width:26px;margin-left:-4px"></i><i style="top:38px;width:14px"></i></div><div class="avg" id="avg"></div>
 <div class="tot"><div class="big"><span id="tot"></span><small id="mx"></small></div><div class="st"><div><b id="pc"></b><span>Marks</span></div><div><b id="at"></b><span>Attendance</span></div></div></div></div></div>
@@ -205,6 +210,10 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 </div>
 <div id="admNote" class="okmsg" aria-live="polite"></div>
 <div id="admBody" style="margin-top:6px"></div>
+</section>
+<section class="sheet" id="sortSheet" role="dialog" aria-modal="true" aria-labelledby="sortT" tabindex="-1"><div class="grab"></div>
+<div class="sh2"><div><h2 id="sortT">Sort Students</h2><p id="sortSub">Choose how to order the class</p></div><button type="button" class="x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="sortBody"></div>
 </section>
 </div>
 <script>
@@ -315,7 +324,7 @@ function computeSubjectRanks(list) {
   const byCode = new Map(), order = [], seen = new Set();
   list.forEach(s => {
     (s.subjects || []).forEach(sub => {
-      if (!seen.has(sub.code)) { seen.add(sub.code); order.push({ code: sub.code, name: sub.name }); }
+      if (!seen.has(sub.code)) { seen.add(sub.code); order.push({ code: sub.code, name: sub.name, max: sub.max }); }
       if (!byCode.has(sub.code)) byCode.set(sub.code, []);
       byCode.get(sub.code).push({ id: s.id, score: sub.score == null ? -1 : Number(sub.score) });
     });
@@ -399,14 +408,14 @@ function paintSubjects(subs, studentId) {
     if (!c) { c = cards[i] = { e: document.createElement('article') }; $('grid').append(c.e); }
     if (c.sig !== sig) {
       c.sig = sig; c.e.className = 'c' + (sub.wide ? ' w' : '');
-      c.e.innerHTML = `<div class="ct"><div class="cd-wrap"><div class="cd">${esc(sub.code)}</div><button type="button" class="srk" data-sub="${esc(sub.code)}" title="Sort class by ${esc(sub.name)} rank"></button></div><div class="sc"><span></span><small></small></div></div><h4>${esc(sub.name)}</h4><div class="${d.cols ? 'h5' : ''}">${d.rows.map(r => `<div class="p"><span>${esc(r.l)}${d.cols ? '' : '<small></small>'}</span><b></b><div class="bar"><i></i></div></div>`).join('')}</div>${d.notes.map(() => '<div class="nt"></div>').join('')}`;
+      c.e.innerHTML = `<div class="ct"><div class="cd">${esc(sub.code)}</div><div class="sc"><span></span><small></small></div></div><h4>${esc(sub.name)}</h4><div class="rk-row"><button type="button" class="srk" data-sub="${esc(sub.code)}" title="Sort class by ${esc(sub.name)} rank"></button></div><div class="${d.cols ? 'h5' : ''}">${d.rows.map(r => `<div class="p"><span>${esc(r.l)}${d.cols ? '' : '<small></small>'}</span><b></b><div class="bar"><i></i></div></div>`).join('')}</div>${d.notes.map(() => '<div class="nt"></div>').join('')}`;
       c.s = c.e.querySelector('.sc span'); c.m = c.e.querySelector('.sc small'); c.rk = c.e.querySelector('.srk');
       c.b = [...c.e.querySelectorAll('.p b')]; c.n = [...c.e.querySelectorAll('.p small')]; c.r = [...c.e.querySelectorAll('.bar i')]; c.t = [...c.e.querySelectorAll('.nt')];
     }
     c.e.style.backgroundColor = BAND[bandOf(sub.score, sub.max)];
     c.e.classList.toggle('ranked', sortMode === 'sub' && sortSub === sub.code);
     const sr = subRankOf(studentId, sub.code);
-    if (c.rk) { c.rk.textContent = sr ? '#' + sr : '—'; c.rk.setAttribute('aria-pressed', sortMode === 'sub' && sortSub === sub.code); }
+    if (c.rk) { c.rk.textContent = sr ? 'Rank #' + sr : 'Rank —'; c.rk.setAttribute('aria-pressed', sortMode === 'sub' && sortSub === sub.code); }
     c.s.textContent = fmt(sub.score); c.s.parentNode.classList.toggle('dec', fmt(sub.score).length > 2); c.m.textContent = '/' + sub.max;
     d.rows.forEach((r, k) => {
       c.b[k].textContent = r.m ? r.v + '/' + r.m : r.v;
@@ -575,12 +584,7 @@ function applyView(keepId) {
   const i = Math.max(0, V.findIndex(s => s.id === keepId));
   pos = target = i; vel = 0; mode = ''; cur = -1;
   $('chips').innerHTML = [['all', 'All'], ['missing', 'Missing'], ['lowAtt', '&lt;75% Att']].map(([k, t]) => `<button type="button" class="chip ${k === filter ? 'on' : ''}" data-f="${k}" aria-pressed="${k === filter}">${t}<em>${ALL.filter(FILTERS[k]).length}</em></button>`).join('')
-    + `<button type="button" class="sort" aria-label="Sorted by ${esc(sortLabelText())}. Change order"><svg class="i" viewBox="0 0 24 24"><path d="M8 4v15M5 16l3 3 3-3M16 20V5M13 8l3-3 3 3"/></svg>${esc(sortLabelText())}</button>`;
-  const sb = $('subbar');
-  sb.classList.toggle('on', sortMode === 'sub' && SUB_LIST.length > 0);
-  if (sortMode === 'sub') {
-    sb.innerHTML = SUB_LIST.map(sm => `<button type="button" class="chip ${sm.code === sortSub ? 'on' : ''}" data-sub="${esc(sm.code)}" aria-pressed="${sm.code === sortSub}">${esc(shortSubName(sm.name))}</button>`).join('');
-  }
+    + `<button type="button" class="sort" aria-label="Sorted by ${esc(sortLabelText())}. Open sort menu"><svg class="i" viewBox="0 0 24 24"><path d="M8 4v15M5 16l3 3 3-3M16 20V5M13 8l3-3 3 3"/></svg>${esc(sortLabelText())}</button>`;
   const none = !V.length;
   $('empty').hidden = !none; $('card').hidden = none; $('shareBtn').disabled = none;
   if (none) {
@@ -591,21 +595,51 @@ function applyView(keepId) {
   }
   show(i); draw();
 }
+function openSortMenu(step = 'modes') {
+  const body = $('sortBody');
+  if (step === 'subjects') {
+    $('sortT').textContent = 'Pick a Subject';
+    $('sortSub').textContent = 'Students will be sorted by rank in this subject';
+    body.innerHTML = `<button type="button" class="sort-back" data-back="1">← Back</button><div class="sort-list">` + SUB_LIST.map(sm => {
+      const on = sortMode === 'sub' && sortSub === sm.code;
+      return `<button type="button" class="sort-opt ${on ? 'on' : ''}" data-sub="${esc(sm.code)}"><div><b>${esc(sm.name)}</b><span>${esc(sm.code)} • Max ${esc(sm.max)}</span></div><div class="sr-r">${on ? 'Active' : 'Rank ▸'}</div></button>`;
+    }).join('') + `</div>`;
+  } else {
+    $('sortT').textContent = 'Sort Students';
+    $('sortSub').textContent = 'Choose how to order the class';
+    const curSub = activeSortSubject();
+    const opts = [
+      ['examRoll', 'Exam Roll', 'Roll number ascending', ''],
+      ['alpha', 'Name (A–Z)', 'Alphabetical by student name', ''],
+      ['rank', 'Overall Rank', 'Highest total internal marks first', ''],
+      ['sub', 'Subject Rank', sortMode === 'sub' && curSub ? curSub.name : 'Choose a subject to rank by', 'Choose ▸']
+    ];
+    body.innerHTML = `<div class="sort-list">` + opts.map(([k, t, sub, r]) => {
+      const on = sortMode === k;
+      return `<button type="button" class="sort-opt ${on ? 'on' : ''}" data-mode="${k}"><div><b>${t}</b><span>${esc(sub)}</span></div><div class="sr-r">${r || (on ? 'Active' : '')}</div></button>`;
+    }).join('') + `</div>`;
+  }
+  if (sheet !== $('sortSheet')) openSheet('sortSheet');
+}
+$('sortBody').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.back) { openSortMenu('modes'); return; }
+  if (b.dataset.mode === 'sub') { openSortMenu('subjects'); return; }
+  if (b.dataset.mode) {
+    sortMode = b.dataset.mode;
+    applyView(selId); closeSheet(); tick(10); $('mid').scrollTop = 0;
+    return;
+  }
+  if (b.dataset.sub) {
+    sortMode = 'sub'; sortSub = b.dataset.sub;
+    applyView(selId); closeSheet(); tick(10); $('mid').scrollTop = 0;
+  }
+};
 $('empty').onclick = e => { if (e.target.closest('button')) { filter = 'all'; applyView(); } };
 $('chips').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  const keep = selId;
-  if (b.dataset.f) filter = b.dataset.f;
-  else {
-    sortMode = { examRoll: 'alpha', alpha: 'rank', rank: 'sub', sub: 'examRoll' }[sortMode];
-    if (sortMode === 'sub' && !sortSub && SUB_LIST.length) sortSub = SUB_LIST[0].code;
-  }
-  applyView(keep); tick(); $('mid').scrollTop = 0;
-};
-$('subbar').onclick = e => {
-  const b = e.target.closest('button[data-sub]'); if (!b) return;
-  sortMode = 'sub'; sortSub = b.dataset.sub;
-  applyView(selId); tick(); $('mid').scrollTop = 0;
+  if (b.dataset.f) { filter = b.dataset.f; applyView(selId); tick(); $('mid').scrollTop = 0; }
+  else { openSortMenu('modes'); tick(); }
 };
 $('grid').onclick = e => {
   const b = e.target.closest('.srk[data-sub]'); if (!b) return;
@@ -796,7 +830,7 @@ function renderShare(s, sem) {
     let x = IX;
     l.cells.forEach(({ q, cw, d, title, notes }) => {
       box(x, y, cw, l.h, 24, BAND[bandOf(q.score, q.max)]); const ix = x + 16, iw = cw - 32;
-      const mw = text('/' + q.max, x + cw - 16, y + 34, 600, 14, '#2b2a22', 'right'); text(fmt(q.score), x + cw - 17 - mw, y + 34, 900, 25, INK, 'right'); const srP = subRankOf(s.id, q.code); text(q.code + (srP ? '  #' + srP : ''), ix, y + 32, 600, 13, '#2b2a22');
+      const mw = text('/' + q.max, x + cw - 16, y + 34, 600, 14, '#2b2a22', 'right'); const sw = text(fmt(q.score), x + cw - 17 - mw, y + 34, 900, 25, INK, 'right'); const srP = subRankOf(s.id, q.code); fitText(q.code + (srP ? ' · Rank #' + srP : ''), ix, y + 32, 600, 13, Math.max(40, iw - mw - sw - 8), '#2b2a22');
       let yy = y + 56; title.forEach(t => { text(t, ix, yy, 800, 18); yy += 22; });
       if (d.cols) { const k = iw / d.rows.length; d.rows.forEach((r, j) => { const a = ix + j * k; fitText(r.l, a, yy + 1, 500, 14, k - 8); fitText(r.m ? r.v + '/' + r.m : r.v, a, yy + 22, 900, 19, k - 8); if (r.f !== null) { box(a, yy + 31, k - 12, 5, 2.5, '#11131820'); if (r.f) box(a, yy + 31, (k - 12) * r.f, 5, 2.5, INK); } }); yy += 60; }
       else d.rows.forEach(r => { const lw = text(r.l, ix, yy, 500, 15); if (r.n) text(r.n, ix + lw + 7, yy, 500, 13, '#3b3a30'); text(r.v + '/' + r.m, ix + iw, yy, 800, 15, INK, 'right'); box(ix, yy + 6, iw, 5, 2.5, '#11131820'); if (r.f) box(ix, yy + 6, iw * r.f, 5, 2.5, INK); yy += 29; });
